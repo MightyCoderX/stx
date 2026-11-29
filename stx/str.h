@@ -2,7 +2,6 @@
 #define STX_STR_H_
 
 #include <assert.h>
-#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -27,9 +26,8 @@ void string_inspect(String* s);
 
 void string_free(String** s);
 
-/* Just for dev */ #define STX_STR_IMPLEMENTATION
-
 #ifdef STX_STR_IMPLEMENTATION
+#include <math.h>
 String* string_new(char* cstr)
 {
     if (cstr == NULL)

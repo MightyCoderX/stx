@@ -25,11 +25,16 @@ CFLAGS  += -fsanitize=thread
 LDFLAGS += -fsanitize=thread
 endif
 
+CPPFLAGS += -DSTX_STR_IMPLEMENTATION
+
 .PHONY: all debug sanitized clean compdb test
 
 # --- Top-level targets ---------------------------------
-default: asan | test
 all: test/main
+
+test: test/main
+	./test/main
+	rm -f test/main
 
 debug:
 	$(MAKE) DEBUG=1 all
@@ -43,10 +48,6 @@ tsan:
 # --- Link rules ----------------------------------------
 test/main: $(BUILD_DIR)/main.o
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
-
-test: test/main
-	./test/main
-	rm -f test/main
 
 # --- Compile rule (single pattern rule for every dir) --
 $(BUILD_DIR)/main.o: test/main.c
