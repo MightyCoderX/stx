@@ -25,6 +25,9 @@ static int test_fail_count = 0;
 #define WARN(fmt, ...)                                                      \
     fprintf(stderr, YELLOW "[Warn] %s " fmt RESET, __func__, ##__VA_ARGS__)
 
+#define TODO(fmt, ...)                                                        \
+    fprintf(stderr, BLUE "TODO: (in %s) " fmt RESET, __func__, ##__VA_ARGS__)
+
 #define TEST(name, condition)                        \
     do                                               \
     {                                                \
