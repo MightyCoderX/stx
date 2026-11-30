@@ -88,6 +88,95 @@ void test_string_cat(void)
     string_free(&str);
 }
 
+void test_string_startswith(void)
+{
+    String* str = string_new("Hello, world!");
+    TEST("string longer than prefix", string_startswith(str, "Hello") == true);
+    string_free(&str);
+
+    str = string_new("Hello!");
+    TEST("string same length as prefix",
+        string_startswith(str, "Hello!") == true);
+    string_free(&str);
+
+    str = string_new("Hell");
+    TEST("string shorter than prefix",
+        string_startswith(str, "Hello!") == false);
+    string_free(&str);
+}
+
+void test_string_endswith(void)
+{
+    String* str = string_new("Hello, world!");
+    TEST("string longer than suffix", string_endswith(str, "world!") == true);
+    string_free(&str);
+
+    str = string_new("Hello!");
+    TEST("string same length as suffix",
+        string_endswith(str, "Hello!") == true);
+    string_free(&str);
+
+    str = string_new("world!");
+    TEST("string shorter than suffix",
+        string_endswith(str, ", world!") == false);
+    string_free(&str);
+}
+
+void test_string_contains(void)
+{
+    String* str = string_new("Hello, world!");
+    TEST("string longer than needle", string_contains(str, "lo, worl") == true);
+    string_free(&str);
+
+    str = string_new("Hello!");
+    TEST("string same length as needle",
+        string_contains(str, "Hello!") == true);
+    string_free(&str);
+
+    str = string_new("world!");
+    TEST("string shorter than needle",
+        string_contains(str, "llo, world") == true);
+    string_free(&str);
+}
+
+void test_string_equals(void)
+{
+    TODO("implement test!");
+}
+
+void test_string_toupper(void)
+{
+    TODO("implement test!");
+}
+
+void test_string_tolower(void)
+{
+    TODO("implement test!");
+}
+
+void test_string_totitle(void)
+{
+    TODO("implement test!");
+}
+
+void test_string_upper(void)
+{
+    TODO("implement test!");
+}
+void test_string_lower(void)
+{
+    TODO("implement test!");
+}
+void test_string_title(void)
+{
+    TODO("implement test!");
+}
+
+void test_string_sub(void)
+{
+    TODO("implement test!");
+}
+
 void test_string_free(void)
 {
     String* str = string_new("hello");
@@ -123,6 +212,10 @@ void test_string(void)
     printf("Testing string_free function:\n");
     test_string_free();
     printf("\n");
+
+    test_string_startswith();
+    test_string_endswith();
+    test_string_contains();
 
     if (test_fail_count > 0)
     {

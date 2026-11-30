@@ -2,6 +2,7 @@
 #define STX_STR_H_
 
 #include <assert.h>
+#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -11,7 +12,8 @@
 #define MIN_STR_CAPACITY 8
 
 typedef struct {
-    char* cstr;
+    char* start; // Pointer to the start of the allocation
+    char* cstr; // Start of the actual string
     usize len;
     usize capacity;
 } String;
@@ -21,6 +23,21 @@ size_t string_len(String* s);
 
 void string_append(String* s, char c);
 void string_cat(String* s, char* cstr);
+
+bool string_startswith(String* s, char* prefix);
+bool string_endswith(String* s, char* suffix);
+bool string_contains(String* s, char* needle);
+bool string_equals(String* s1, String* s2);
+
+void string_toupper(String* s);
+void string_tolower(String* s);
+void string_totitle(String* s);
+
+String* string_upper(String* s);
+String* string_lower(String* s);
+String* string_title(String* s);
+
+String* string_sub(String* s, usize start, usize end);
 
 void string_inspect(String* s);
 
@@ -41,11 +58,13 @@ String* string_new(char* cstr)
     String* newstr = malloc(sizeof(*newstr));
     assert(newstr != NULL || "Buy more RAM!");
 
-    newstr->cstr = malloc(capacity);
-    assert(newstr->cstr != NULL || "Buy more RAM!");
+    newstr->start = malloc(capacity);
+    assert(newstr->start != NULL || "Buy more RAM!");
+    memcpy(newstr->start, cstr, len);
+    newstr->start[len] = '\0';
 
-    memcpy(newstr->cstr, cstr, len);
-    newstr->cstr[len] = '\0';
+    newstr->cstr = newstr->start;
+
     newstr->len = len;
     newstr->capacity = capacity;
 
@@ -87,6 +106,106 @@ void string_cat(String* s, char* cstr)
     memcpy(&s->cstr[s->len], cstr, extra_len);
     s->len += extra_len;
     s->cstr[s->len] = '\0';
+}
+
+bool string_startswith(String* s, char* prefix)
+{
+    return strncmp(s->cstr, prefix, strlen(prefix)) == 0;
+}
+
+bool string_endswith(String* s, char* suffix)
+{
+    char* sub = strstr(s->cstr, suffix);
+    if (sub == NULL) return false;
+
+    usize suffix_len = strlen(suffix);
+    usize sublen = strlen(sub);
+
+    if (sublen < suffix_len) return false;
+
+    // FIX: loop bounds
+    for (usize i = suffix_len - 1; i >= suffix_len; i--)
+    {
+        if (sub[i] != suffix[i]) return false;
+    }
+
+    return true;
+}
+
+bool string_contains(String* s, char* needle)
+{
+    char* sub = strstr(s->cstr, needle);
+    return sub != NULL;
+}
+
+bool string_equals(String* s1, String* s2)
+{
+    usize n = fmin(s1->len, s2->len);
+    return strncmp(s1->cstr, s2->cstr, n) == 0;
+}
+
+void string_toupper(String* s)
+{
+    assert(s != NULL);
+    for (usize i = 0; i < s->len; i++)
+    {
+        s->cstr[i] = toupper(s->cstr[i]);
+    }
+}
+
+void string_tolower(String* s)
+{
+    assert(s != NULL);
+    for (usize i = 0; i < s->len; i++)
+    {
+        s->cstr[i] = tolower(s->cstr[i]);
+    }
+}
+
+void string_totitle(String* s)
+{
+    bool upper = true;
+    for (usize i = 0; i < s->len; i++)
+    {
+        char c = s->cstr[i];
+        if (!isspace(c) && upper)
+        {
+            s->cstr[i] = toupper(c);
+        }
+
+        upper = isspace(c);
+    }
+}
+
+String* string_upper(String* s)
+{
+    String* copy = string_new(s->cstr);
+    string_toupper(copy);
+    return copy;
+}
+
+String* string_lower(String* s)
+{
+    String* copy = string_new(s->cstr);
+    string_tolower(copy);
+    return copy;
+}
+
+String* string_title(String* s)
+{
+    String* copy = string_new(s->cstr);
+    string_totitle(copy);
+    return copy;
+}
+
+String* string_sub(String* s, usize start, usize end)
+{
+    usize sublen = end - start + 1;
+    String* copy = string_new(s->cstr);
+    string_extend(copy, sublen);
+    copy->cstr[sublen] = '\0';
+    string_cat(copy, s->cstr + start);
+    return copy;
 }
 
 void string_inspect(String* s)
