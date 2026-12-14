@@ -26,6 +26,7 @@ LDFLAGS += -fsanitize=thread
 endif
 
 CPPFLAGS += -DSTX_STR_IMPLEMENTATION
+CPPFLAGS += -DSTX_HMAP_IMPLEMENTATION
 
 .PHONY: all debug sanitized clean compdb test
 
